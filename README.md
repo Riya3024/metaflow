@@ -24,6 +24,11 @@ For full documentation, check out our [API Reference](https://docs.metaflow.org/
 
 Getting up and running is easy. If you don't know where to start, [Metaflow sandbox](https://outerbounds.com/sandbox) will have you running and exploring in seconds.
 
+## Requirements
+
+- Python 3.7 or higher
+- pip or conda installed
+
 ### Installing Metaflow
 
 To install Metaflow in your Python environment from [PyPI](https://pypi.org/project/metaflow/):
@@ -38,6 +43,14 @@ conda install -c conda-forge metaflow
 ```
 
 Once installed, a great way to get started is by following our [tutorial](https://docs.metaflow.org/getting-started/tutorials). It walks you through creating and running your first Metaflow flow step by step.  
+
+
+### Verify Installation
+
+After installation, verify it by running:
+
+```bash
+python -c "import metaflow; print(metaflow.__version__)"
 
 For more details on Metaflow’s features and best practices, check out:
 - [How Metaflow works](https://docs.metaflow.org/metaflow/basics)  
