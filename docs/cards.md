@@ -146,7 +146,7 @@ The class consists of the `_get_mustache` method that returns [chevron](https://
 - `ALLOW_USER_COMPONENTS (bool)` : Setting this to `True` will make the card be user editable. More information on user editable cards can be found [here](#editing-metaflowcard-from-@step-code). 
 
 #### `__init__` Parameters
-- `components` `(List[str])`: `components` is a list of `render`ed `MetaflowCardComponent`s created at `@step` runtime. These are passed to the `card create` cli command via a tempfile path in the `--component-file` argument. 
+- `components` `(List[str])`: `components` is a list of `render`ed `MetaflowCardComponents created at `@step` runtime. These are passed to the `card create` cli command via a tempfile path in the `--component-file` argument. 
 - `graph` `(Dict[str,dict])`: The DAG associated to the flow. It is a dictionary of the form `stepname:step_attributes`. `step_attributes` is a dictionary of metadata about a step , `stepname` is the name of the step in the DAG.
 - `options` `(dict)`: helps control the behavior of individual cards. 
     - For example, the `DefaultCard` supports `options` as dictionary of the form `{"only_repr":True}`. Here setting `only_repr` as `True` will ensure that all artifacts are serialized with `reprlib.repr` function instead of native object serialization. 
@@ -249,7 +249,14 @@ The `@card` decorator also exposes another argument called `customize=True`. **O
 
 One important feature of the `current.card` object is that it will not fail. Even when users try to access `current.card.append` with multiple editable cards, we throw warnings but don't fail. `current.card` will also not fail when a user tries to access a card of a non-existing id via `current.card['mycard']`. Since `current.card['mycard']` gives reference to a `list` of `MetaflowCardComponent`s, `current.card` will return a non-referenced `list` when users try to access the dictionary interface with a nonexistent id (`current.card['my_non_existant_card']`). 
 
-Once the `@step` completes execution, every `@card` decorator will call `current.card._serialize` (`CardComponentCollector._serialize`) to get a JSON serializable list of `str`/`dict` objects. The `_serialize` function internally calls all [component's](#metaflowcardcomponent) `render` function. This list is `json.dump`ed to a `tempfile` and passed to the `card create` subprocess where the `MetaflowCard` can use them in the final output. 
+Once the `@step` completes execution, each `@card` decorator performs the following:
+
+- Calls `current.card._serialize` (`CardComponentCollector._serialize`) to generate a JSON-serializable list of `str` or `dict` objects
+- Invokes the `render` function of all [components](#metaflowcardcomponent)
+- Stores the serialized output using `json.dump` in a temporary file
+- Passes the file to the `card create` subprocess
+
+The `MetaflowCard` then uses this data to produce the final output. 
 
 ### Creating Custom Installable Cards 
 Custom cards can be installed with the help of the `metaflow_extensions` namespace package. Every `metaflow_extensions` module having custom cards should follow the below directory structure. You can see an example cookie-cutter card over [here](https://github.com/outerbounds/metaflow-card-html).
